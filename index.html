@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Admin Toolkit: attendance, letters and records for UK primary schools</title>
+  <meta name="description" content="Attendance tracking with pattern spotting, attendance reports, letters and parent emails, class attendance, medical and dietary records and premises checks in one place. Runs inside your school's own Google Workspace. Pay once, no yearly fees.">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-alt: #F3F6FA;
+      --text: #0F2A4A;
+      --muted: #5C7189;
+      --border: #E2E8F1;
+      --border-strong: #C9D5E3;
+      --accent: #1D6FB8;
+      --accent-hover: #175A93;
+      --accent-tint: #E8F1FA;
+      --warm: #B7791F;
+      --warm-tint: #FBF1DD;
+      --good: #15803D;
+      --navy: #0F2A4A;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 2px rgba(16,27,51,0.05), 0 6px 18px rgba(16,27,51,0.07);
+      --shadow-lift: 0 4px 8px rgba(16,27,51,0.07), 0 18px 40px rgba(16,27,51,0.13);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Scroll reveal: everything is visible without the script; the script only adds the effect. */
+    .reveal { transition: opacity .5s ease, transform .5s ease; }
+    .reveal.armed { opacity: 0; transform: translateY(14px); }
+    .reveal.armed.shown { opacity: 1; transform: none; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 650; font-size: 15px; padding: 13px 24px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: #fff; color: var(--text); cursor: pointer; transition: background .15s, border-color .15s, transform .15s, box-shadow .15s; }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-full { width: 100%; }
+
+    /* Top bar */
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--border); }
+    .topbar .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .brand-mark { padding: 0 6px; height: 28px; border-radius: 6px; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+    .nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .nav a:hover { color: var(--text); }
+    .topbar .btn { padding: 8px 16px; font-size: 14px; margin-left: auto; }
+    @media (max-width: 860px) { .nav { display: none; } .topbar .btn { margin-left: auto; } }
+
+    /* Hero */
+    .hero { padding: 64px 0 56px; background: linear-gradient(180deg, #F6F9FD 0%, #FFFFFF 100%); border-bottom: 1px solid var(--border); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+    @media (max-width: 1000px) { .hero-grid { grid-template-columns: 1fr; } }
+    .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(34px, 4.2vw, 52px); line-height: 1.1; font-weight: 850; letter-spacing: -0.01em; margin-bottom: 18px; }
+    .hero h1 span { display: block; color: var(--accent); }
+    .hero-lede { font-size: 17.5px; color: var(--muted); line-height: 1.6; margin-bottom: 26px; max-width: 560px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+    .ticks { list-style: none; display: grid; gap: 9px; font-size: 14.5px; font-weight: 600; }
+    .ticks li { display: flex; gap: 10px; align-items: flex-start; }
+    .ticks svg { width: 18px; height: 18px; color: var(--good); flex-shrink: 0; margin-top: 2px; }
+    .price-chip { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 22px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-size: 14px; color: var(--muted); }
+    .price-chip strong { font-size: 22px; color: var(--text); }
+
+    /* Browser frame around screenshots */
+    .frame { border: 1px solid var(--border-strong); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-lift); overflow: hidden; }
+    .frame-bar { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--border); background: #fff; }
+    .frame-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+    .frame-bar span { margin-left: 10px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .shot { position: relative; aspect-ratio: 16 / 10; background: #F1F4F7; }
+    .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; cursor: zoom-in; }
+
+    /* Section heads */
+    section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+    .section-head { margin-bottom: 36px; max-width: 760px; }
+    .section-head h2 { font-size: clamp(26px, 2.6vw, 32px); font-weight: 850; line-height: 1.2; margin-bottom: 10px; }
+    .section-head p { color: var(--muted); font-size: 16px; }
+
+    /* What is SATK */
+    .what-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; align-items: start; }
+    @media (max-width: 900px) { .what-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .what-h { font-size: clamp(26px, 2.6vw, 34px); font-weight: 850; line-height: 1.2; margin-bottom: 16px; }
+    .what-lede { font-size: 16.5px; color: var(--muted); line-height: 1.65; margin-bottom: 14px; max-width: 640px; }
+    .facts { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); }
+    .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 14px 18px; border-top: 1px solid var(--border); }
+    .facts div:first-child { border-top: 0; }
+    .facts dt { font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-top: 2px; }
+    .facts dd { font-size: 14.5px; font-weight: 600; }
+    .sub-h { font-size: 19px; font-weight: 800; margin: 48px 0 16px; }
+    .who .card h3 { font-size: 16px; }
+    .swap { display: grid; gap: 10px; }
+    .swap-row { display: grid; grid-template-columns: 1fr 1.25fr; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #fff; }
+    @media (max-width: 700px) { .swap-row { grid-template-columns: 1fr; } }
+    .swap-old, .swap-new { padding: 14px 18px; font-size: 14.5px; line-height: 1.5; }
+    .swap-old { color: var(--muted); background: var(--surface-alt); }
+    .swap-new { font-weight: 600; border-left: 3px solid var(--accent); }
+    .swap-old span, .swap-new span { display: block; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; color: var(--muted); }
+    .swap-new span { color: var(--accent); }
+
+    /* How it works */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+    .step { border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; background: #fff; }
+    .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; background: var(--accent-tint); color: var(--accent); font-weight: 800; margin-bottom: 12px; }
+    .step h3 { font-size: 16px; margin-bottom: 6px; }
+    .step p { font-size: 14px; color: var(--muted); }
+
+    .mis { margin-top: 28px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; padding: 20px 22px; }
+    .mis h3 { font-size: 16px; margin-bottom: 10px; }
+    .mis-row { display: grid; grid-template-columns: 110px 130px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+    @media (max-width: 640px) { .mis-row { grid-template-columns: 1fr auto; } .mis-how { grid-column: 1 / -1; } }
+    .mis-name { font-weight: 750; }
+    .mis-tag { justify-self: start; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 4px; }
+    .mis-tag.now { background: #E7F6EC; color: var(--good); }
+    .mis-tag.soon { background: var(--warm-tint); color: var(--warm); }
+    .mis-how { color: var(--muted); }
+    .mis-note { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+    .mis-note a { color: var(--accent); font-weight: 650; text-decoration: underline; }
+
+    /* Feature showcase */
+    .showcase { background: var(--surface-alt); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab { font: inherit; font-size: 14px; font-weight: 650; padding: 10px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: #fff; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .tab:hover { color: var(--text); border-color: var(--accent); }
+    .tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .tab .num { font-size: 11px; opacity: .7; font-variant-numeric: tabular-nums; }
+    .panel { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 32px; align-items: start; }
+    .panel[hidden] { display: none; }
+    @media (max-width: 1000px) { .panel { grid-template-columns: 1fr; } }
+    .panel-text h3 { font-size: 24px; line-height: 1.25; font-weight: 850; margin-bottom: 10px; }
+    .panel-text > p { color: var(--muted); font-size: 15.5px; line-height: 1.6; margin-bottom: 18px; }
+    .points { list-style: none; display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--border-strong); }
+    .points li { display: flex; gap: 10px; font-size: 14.5px; font-weight: 600; }
+    .points svg { width: 18px; height: 18px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+    .note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+    .views { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .view { font: inherit; font-size: 13px; font-weight: 650; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: #fff; color: var(--muted); cursor: pointer; }
+    .view[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+    .figure[hidden] { display: none; }
+
+    /* Numbered hints on the screenshots */
+    .hotspot { position: absolute; z-index: 4; transform: translate(-50%, -50%); }
+    .hotspot-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; border: 2px solid #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 0 0 4px rgba(29,111,184,.22), var(--shadow); animation: pulse 2.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(29,111,184,.06), var(--shadow); } }
+    .hotspot-tip { position: absolute; top: 34px; left: -10px; width: 240px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lift); padding: 11px 13px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; }
+    .hotspot.right .hotspot-tip { left: auto; right: -10px; }
+    .hotspot.up .hotspot-tip { top: auto; bottom: 34px; }
+    .hotspot-tip strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .hotspot-tip span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .hotspot:hover .hotspot-tip, .hotspot-dot:focus-visible + .hotspot-tip, .hotspot.open .hotspot-tip { opacity: 1; visibility: visible; transform: none; }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+    /* Cards (extras and included) */
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 960px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid3 { grid-template-columns: 1fr; } }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: transform .15s, box-shadow .15s; }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .card svg { width: 22px; height: 22px; color: var(--accent); margin-bottom: 10px; }
+    .card h3 { font-size: 15px; font-weight: 750; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .tag { font-size: 10.5px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: 4px; }
+    .tag-opt { color: var(--warm); background: var(--warm-tint); }
+    .extras { background: var(--surface-alt); }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+    @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .pricing-card { border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 34px; box-shadow: var(--shadow-lift); background: #fff; }
+    .price-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+    .price-table td { padding: 16px 0; border-top: 1px solid var(--border); vertical-align: top; }
+    .price-table tr:first-child td { border-top: 0; }
+    .price-table td:first-child { padding-right: 16px; }
+    .price-table strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .price-table td:first-child > span { font-size: 13px; color: var(--muted); display: block; line-height: 1.5; }
+    .price { text-align: right; white-space: nowrap; font-size: 28px; font-weight: 800; color: var(--accent); }
+    .price small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-top: 2px; }
+    .pricing-points { list-style: none; display: grid; gap: 12px; }
+    .pricing-points li { display: flex; gap: 12px; font-size: 15px; }
+    .pricing-points svg { width: 20px; height: 20px; color: var(--good); flex-shrink: 0; margin-top: 2px; }
+    .pricing-points strong { display: block; }
+    .pricing-points span { color: var(--muted); font-size: 14px; }
+
+    /* Testimonial */
+    .testimonial { padding: 48px 0; }
+    .testimonial-box { max-width: 640px; margin: 0 auto; text-align: center; border: 1.5px dashed var(--border-strong); border-radius: var(--radius); padding: 26px 30px; background: var(--surface-alt); }
+    .testimonial-box p { font-size: 14px; font-style: italic; color: var(--muted); }
+
+    /* IT and data protection */
+    .faq { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #fff; }
+    .faq details { border-bottom: 1px solid var(--border); }
+    .faq details:last-child { border-bottom: 0; }
+    .faq summary { position: relative; list-style: none; cursor: pointer; padding: 14px 44px 14px 18px; font-weight: 650; font-size: 14.5px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+    .faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+    .faq summary:hover { background: var(--surface-alt); }
+    .faq .answer { padding: 0 18px 16px; font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 820px; }
+    .faq .answer strong { color: var(--text); }
+    .faq .answer ul { margin: 8px 0 0 18px; }
+
+    /* Trust strip */
+    .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    @media (max-width: 900px) { .trust { grid-template-columns: 1fr; } }
+    .trust div { display: flex; gap: 14px; }
+    .trust svg { width: 24px; height: 24px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+    .trust h3 { font-size: 15.5px; margin-bottom: 6px; }
+    .trust p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+    /* Closing call to action */
+    .cta { background: var(--navy); color: #fff; border-bottom: 0; text-align: center; }
+    .cta h2 { font-size: clamp(26px, 2.6vw, 32px); font-weight: 850; margin-bottom: 10px; }
+    .cta p { color: #C9D6E6; margin-bottom: 24px; }
+    .cta .btn-primary { background: #fff; color: var(--navy); border-color: #fff; }
+
+    /* Footer */
+    .site-footer { background: #0B1F37; color: #fff; padding: 48px 0 0; font-size: 13px; }
+    .footer-grid { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; padding-bottom: 32px; }
+    .footer-brand { font-weight: 750; text-transform: uppercase; letter-spacing: .05em; font-size: 14px; margin-bottom: 12px; }
+    .footer-address { font-style: normal; line-height: 1.7; color: #C7D0DB; }
+    .footer-meta { display: flex; flex-direction: column; gap: 10px; }
+    .footer-meta div { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .footer-meta span { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; color: #93A2B5; border: 1px solid #33475F; padding: 3px 8px; border-radius: 4px; }
+    .footer-meta a { text-decoration: underline; text-underline-offset: 2px; }
+    .footer-bottom { border-top: 1px solid #22364E; padding: 18px 0; font-size: 12px; color: #93A2B5; }
+
+    /* Full-size screenshot */
+    dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: min(1500px, 96vw); width: 96vw; margin: auto; }
+    dialog.lightbox::backdrop { background: rgba(11, 31, 55, .82); }
+    dialog.lightbox img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow-lift); }
+    dialog.lightbox button { position: absolute; top: -44px; right: 0; font: inherit; font-weight: 700; background: #fff; color: var(--navy); border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; font-size: 14px; }
+    @media (max-width: 640px) { .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px 20px; padding: 0 18px 4px; } .tab { flex-shrink: 0; } .brand { font-size: 14px; } }
+    .brand, .topbar .btn { white-space: nowrap; }
+    @media (max-width: 640px) { .wrap { padding: 0 18px; } .pricing-card { padding: 22px; } section { padding: 60px 0; } }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="tick" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="brand-mark">SATK</span>School Admin Toolkit</a>
+      <a class="btn btn-primary" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">Contact us</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">For UK primary school offices</span>
+          <h1>School Admin Toolkit <span>Pay once. Keep it for life.</span></h1>
+          <p class="hero-lede">Works alongside your MIS to make attendance simple: every pupil's record in one place, worrying patterns spotted for you, clear reports, and letters to parents in a few clicks. Medical and dietary lists and premises checks are included too.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#features">See it in action</a>
+            <a class="btn" href="#pricing">Pricing</a>
+          </div>
+          <ul class="ticks">
+            <li><svg><use href="#tick"/></svg>Runs inside your school's own Google Workspace</li>
+            <li><svg><use href="#tick"/></svg>Uses the registers and pupil details from your MIS</li>
+            <li><svg><use href="#tick"/></svg>One payment, with no yearly fees or renewals</li>
+          </ul>
+          <div class="price-chip"><strong>£250</strong> one-off licence</div>
+        </div>
+        <div class="frame reveal">
+          <div class="frame-bar"><i></i><i></i><i></i><span>Attendance Tracker</span></div>
+          <div class="shot">
+            <img src="img/hero.png" alt="The Attendance Tracker showing pupils as cards, coloured by attendance, with letters sent and patterns spotted" data-zoom>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What is SATK -->
+    <section id="what" aria-labelledby="what-title">
+      <div class="wrap">
+        <div class="what-grid">
+          <div>
+            <span class="eyebrow">What is SATK?</span>
+            <h2 id="what-title" class="what-h">One place for the school office's attendance work</h2>
+            <p class="what-lede">SATK, the School Admin Toolkit, is a set of tools for the school office that runs inside your school's own Google account. You upload reports from your school's MIS, and SATK turns them into an attendance tracker, whole-school reports, letters to parents and class awards that everyone in the office can use.</p>
+            <p class="what-lede">It's made for primary schools that keep attendance in spreadsheets, mail merges and notes, and want one up-to-date place for it instead.</p>
+          </div>
+          <dl class="facts">
+            <div><dt>Supported MIS</dt><dd>SIMS now. Bromcom is planned</dd></div>
+            <div><dt>Runs on</dt><dd>Your school's Google Workspace: Drive, Sheets and Docs</dd></div>
+            <div><dt>Install</dt><dd>Nothing. Staff open a link in their browser</dd></div>
+            <div><dt>Your data</dt><dd>Stays in your school's own Google Drive</dd></div>
+            <div><dt>Access</dt><dd>Separate folders for pupils, admin and premises</dd></div>
+            <div><dt>Cost</dt><dd>£250 once, with no yearly fee</dd></div>
+          </dl>
+        </div>
+
+        <h3 class="sub-h">Who uses it</h3>
+        <div class="grid3 who">
+          <div class="card reveal"><h3>Office and attendance staff</h3><p>See who needs a letter, send it in a few clicks, and keep every letter, meeting and note with the pupil.</p></div>
+          <div class="card reveal"><h3>Headteachers and SLT</h3><p>Whole-school, year group, class and FSM figures for any dates, with persistent absence and a report ready for governors.</p></div>
+          <div class="card reveal"><h3>Teachers and site staff</h3><p>Class awards for assembly, medical and dietary cards for the classroom, and premises checks on a tablet.</p></div>
+        </div>
+
+        <h3 class="sub-h">What it replaces</h3>
+        <div class="swap">
+          <div class="swap-row reveal"><div class="swap-old"><span>Before</span>A spreadsheet of letters and notes, updated by hand</div><div class="swap-new"><span>With SATK</span>Each pupil's attendance, letters and notes in one record, kept up to date from your registers</div></div>
+          <div class="swap-row reveal"><div class="swap-old"><span>Before</span>Working out who has dropped below 90% each week</div><div class="swap-new"><span>With SATK</span>One click for "Below 90%", and worrying patterns spotted for you</div></div>
+          <div class="swap-row reveal"><div class="swap-old"><span>Before</span>Mail merges, then typing the date into the tracker</div><div class="swap-new"><span>With SATK</span>Letters filled in for each pupil, emailed to each parent and recorded automatically</div></div>
+          <div class="swap-row reveal"><div class="swap-old"><span>Before</span>Copying class figures into a slide for assembly</div><div class="swap-new"><span>With SATK</span>The week's class awards as a finished slide or poster</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title">How it works</h2>
+          <p>No typing pupils in, and nothing to install.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal"><h3>Run your MIS reports</h3><p>Ready-made report templates are included for each supported MIS. Export the pupil details and registers, then drop the files in. Corrections made to registers after the day are picked up too.</p></div>
+          <div class="step reveal"><h3>The toolkit does the sums</h3><p>Attendance for every pupil, class and year group, persistent absence, lates and patterns are all worked out for you and kept up to date.</p></div>
+          <div class="step reveal"><h3>Act on it</h3><p>Send letters, record meetings and notes, print reports for governors and SLT, and see whether things are improving week by week.</p></div>
+        </div>
+        <div class="mis" id="mis">
+          <h3>Supported MIS</h3>
+          <div class="mis-row"><span class="mis-name">SIMS</span><span class="mis-tag now">Supported now</span><span class="mis-how">Ready-made report templates, uploaded as files</span></div>
+          <div class="mis-row"><span class="mis-name">Bromcom</span><span class="mis-tag soon">Planned</span><span class="mis-how">Connected directly through Bromcom's API, or reports uploaded by hand</span></div>
+          <p class="mis-note">Using a different MIS? <a href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit%20MIS">Get in touch</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="showcase" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">What's in the toolkit</h2>
+          <p>Choose an area to see it. Hover over or tap the numbers on each screen for more. The pupils shown are made up.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Toolkit areas">
+          <button class="tab" role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true"><span class="num">01</span>Attendance tracker</button>
+          <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1"><span class="num">02</span>Attendance reports</button>
+          <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="num">03</span>Letters and parent emails</button>
+          <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><span class="num">04</span>Class attendance</button>
+          <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><span class="num">05</span>Medical and dietary</button>
+          <button class="tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1"><span class="num">06</span>Premises checks</button>
+        </div>
+
+        <!-- 1. Tracker -->
+        <div class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0">
+          <div class="panel-text">
+            <h3>Every pupil's attendance, letters and notes in one place</h3>
+            <p>See who's improving, who isn't and who needs a letter. Open any pupil for their full record, and flick through the list or across to their brothers and sisters.</p>
+            <ul class="points">
+              <li><svg><use href="#tick"/></svg>Absence patterns spotted for you, with the days shown on a chart</li>
+              <li><svg><use href="#tick"/></svg>Letters, meetings, EWO referrals and notes for every pupil</li>
+              <li><svg><use href="#tick"/></svg>One-click filters such as "Below 90%" and "Needs an L2"</li>
+              <li><svg><use href="#tick"/></svg>A one-page summary to print for parent meetings</li>
+            </ul>
+            <p class="note">For schools using a <a href="#mis" style="text-decoration:underline">supported MIS</a>.</p>
+          </div>
+          <div>
+            <div class="views" role="group" aria-label="Tracker screens">
+              <button class="view" aria-pressed="true" data-view="0">Pupil profile</button>
+              <button class="view" aria-pressed="false" data-view="1">Cards</button>
+              <button class="view" aria-pressed="false" data-view="2">List and filters</button>
+            </div>
+            <div class="frame">
+              <div class="frame-bar"><i></i><i></i><i></i><span>Attendance Tracker</span></div>
+              <div class="figure" data-figure="0">
+                <div class="shot">
+                  <img src="img/tracker-profile.png" alt="A pupil's full profile with letters, chart and patterns" loading="lazy" data-zoom>
+                  <div class="hotspot right" style="left:91%;top:11%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Flick through pupils</strong><span>Previous and Next follow your filters, so you can work down a list one pupil at a time.</span></div></div>
+                  <div class="hotspot" style="left:21%;top:16.6%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Brothers and sisters</strong><span>Pupils who share a parent contact are linked, so you can see the whole family at a glance.</span></div></div>
+                  <div class="hotspot" style="left:7%;top:32%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>Letters, meetings and notes</strong><span>What was sent and when, attendance at the time and any notes, with a button for each next step.</span></div></div>
+                  <div class="hotspot up" style="left:66%;top:64.5%"><button class="hotspot-dot" aria-label="Hint 4">4</button><div class="hotspot-tip"><strong>Patterns spotted for you</strong><span>Mondays, time off around holidays, missed afternoons, a brother or sister off on the same days, or heading below 90%.</span></div></div>
+                  <div class="hotspot right" style="left:85%;top:42%"><button class="hotspot-dot" aria-label="Hint 5">5</button><div class="hotspot-tip"><strong>The days on the chart</strong><span>Click a pattern to mark its days on the pupil's chart, ready to show the family.</span></div></div>
+                </div>
+              </div>
+              <div class="figure" data-figure="1" hidden>
+                <div class="shot">
+                  <img src="img/tracker-cards.png" alt="Pupils shown as cards, coloured by attendance" loading="lazy" data-zoom>
+                  <div class="hotspot right" style="left:84%;top:22%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>List or cards</strong><span>Browse as a table or as cards. The same filters work for both.</span></div></div>
+                  <div class="hotspot" style="left:46%;top:42%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Who needs attention</strong><span>Green from 96%, amber from 90% and red below 90%, with letters sent and the most urgent pattern.</span></div></div>
+                  <div class="hotspot" style="left:9%;top:22%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>One-click filters</strong><span>Below 90%, needs an L2, gone down after an L2, has lates or has a pattern.</span></div></div>
+                </div>
+              </div>
+              <div class="figure" data-figure="2" hidden>
+                <div class="shot">
+                  <img src="img/tracker-list.png" alt="The pupil list filtered to pupils below 90%" loading="lazy" data-zoom>
+                  <div class="hotspot" style="left:9%;top:36%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Below 90% in one click</strong><span>Every quick filter can be combined with the column filters and the pattern list.</span></div></div>
+                  <div class="hotspot right" style="left:76%;top:47%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Did the letter work?</strong><span>See whether attendance has gone up or down since each letter was sent.</span></div></div>
+                  <div class="hotspot" style="left:18%;top:20%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>Nothing missing</strong><span>Shows any school days with no registers uploaded, so you can trust the figures.</span></div></div>
+                </div>
+              </div>
+            </div>
+            <p class="hint">Click a screen to see it full size.</p>
+          </div>
+        </div>
+
+        <!-- 2. Reports -->
+        <div class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" hidden>
+          <div class="panel-text">
+            <h3>Whole-school attendance reports</h3>
+            <p>Figures for any dates, broken down by year group, class and FSM, with clear charts and the list of persistently absent pupils. Ready for SLT, governors and the local authority.</p>
+            <ul class="points">
+              <li><svg><use href="#tick"/></svg>See who is persistently absent</li>
+              <li><svg><use href="#tick"/></svg>Compare year groups, classes and FSM pupils</li>
+              <li><svg><use href="#tick"/></svg>Week by week against your target, absence reasons and the worst days</li>
+              <li><svg><use href="#tick"/></svg>Make a printable report, or copy any table into your own documents</li>
+            </ul>
+          </div>
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>Attendance Reports</span></div>
+            <div class="shot">
+              <img src="img/reports.png" alt="Attendance Reports with whole-school figures and a week-by-week chart" loading="lazy" data-zoom>
+              <div class="hotspot" style="left:39.5%;top:37%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Any dates</strong><span>This year, the last 4 weeks, last week or your own dates.</span></div></div>
+              <div class="hotspot" style="left:22.5%;top:47%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Any group</strong><span>The whole school, one year group or class, FSM or non-FSM pupils.</span></div></div>
+              <div class="hotspot" style="left:50%;top:59.5%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>The figures that matter</strong><span>Attendance, authorised and unauthorised absence, persistent absence, absences still waiting for a reason, and lates.</span></div></div>
+              <div class="hotspot right up" style="left:70%;top:88%"><button class="hotspot-dot" aria-label="Hint 4">4</button><div class="hotspot-tip"><strong>Clear charts</strong><span>Attendance week by week against your target. Click any pupil in a list to open their full record.</span></div></div>
+              <div class="hotspot right" style="left:83%;top:4.5%"><button class="hotspot-dot" aria-label="Hint 5">5</button><div class="hotspot-tip"><strong>A report in one click</strong><span>Choose the figures and charts and print a tidy report for a meeting.</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Letters -->
+        <div class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+          <div class="panel-text">
+            <h3>Letters and parent emails, in your own words</h3>
+            <p>Letters fill in each pupil's details and attendance figures for you, for one child or a whole list at once, using your own Google Doc templates. Download them, or email each parent their own copy.</p>
+            <ul class="points">
+              <li><svg><use href="#tick"/></svg>Each parent gets their own copy, useful where parents live apart</li>
+              <li><svg><use href="#tick"/></svg>Check every letter and send yourself a test before anything goes out</li>
+              <li><svg><use href="#tick"/></svg>A whole list of letters in one go</li>
+              <li><svg><use href="#tick"/></svg>Sending an L1, L2 or late letter fills in the pupil's record for you</li>
+            </ul>
+          </div>
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>Attendance Tracker</span></div>
+            <div class="shot">
+              <img src="img/letters.png" alt="A pupil's letters, ready to preview, download or email, and the record of letters already sent" loading="lazy" data-zoom>
+              <div class="hotspot" style="left:5%;top:38.5%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Your own templates</strong><span>Write your letters in Google Docs. Each pupil's name, attendance and other details are filled in for you.</span></div></div>
+              <div class="hotspot" style="left:11%;top:47%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Records itself</strong><span>An L1, L2 or late letter fills in its date on the pupil's record, so nobody has to.</span></div></div>
+              <div class="hotspot right" style="left:55.5%;top:38.5%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>Straight to parents</strong><span>Each parent gets their own email with the letter attached, sent from your school account.</span></div></div>
+              <div class="hotspot right up" style="left:66%;top:81.5%"><button class="hotspot-dot" aria-label="Hint 4">4</button><div class="hotspot-tip"><strong>A record of every letter</strong><span>Who it went to, how, when and by whom, kept with the pupil.</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Class attendance -->
+        <div class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+          <div class="panel-text">
+            <h3>Class attendance, week by week</h3>
+            <p>Every class side by side for any week, with the change from the week before and the best and most improved classes picked out. Turn the week into a slide for assembly or a page for the newsletter in a couple of clicks.</p>
+            <ul class="points">
+              <li><svg><use href="#tick"/></svg>Highest attendance and most improved, worked out fairly</li>
+              <li><svg><use href="#tick"/></svg>Five designs: class tiles, league table, podium, winners or table</li>
+              <li><svg><use href="#tick"/></svg>Widescreen for the hall screen, or A4 to print, in your school colour</li>
+              <li><svg><use href="#tick"/></svg>An optional prize draw from the pupils who qualify</li>
+            </ul>
+          </div>
+          <div>
+          <div class="views" role="group" aria-label="Class attendance screens">
+            <button class="view" aria-pressed="true" data-view="0">The week</button>
+            <button class="view" aria-pressed="false" data-view="1">Slides for assembly</button>
+          </div>
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>Class Attendance</span></div>
+            <div class="figure" data-figure="0">
+            <div class="shot">
+              <img src="img/classes.png" alt="Class attendance table with highest attendance and most improved classes highlighted" loading="lazy" data-zoom>
+              <div class="hotspot" style="left:37%;top:8.7%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Any week</strong><span>Last week in one click, or any week this year.</span></div></div>
+              <div class="hotspot" style="left:51%;top:19.6%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Week on week</strong><span>How each class did compared with the week before.</span></div></div>
+              <div class="hotspot right" style="left:75%;top:28%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>Fair awards</strong><span>Classes level on the same figure share the award, and a class can win both.</span></div></div>
+            </div>
+            </div>
+            <div class="figure" data-figure="1" hidden>
+            <div class="shot">
+              <img src="img/class-export.png" alt="The export window, showing the week as class tiles on a widescreen slide" loading="lazy" data-zoom>
+              <div class="hotspot" style="left:8%;top:30%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Ready for the hall</strong><span>Big, clear figures that can be read from the back of the room, with the award winners marked in gold.</span></div></div>
+              <div class="hotspot right" style="left:63.5%;top:11%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Five designs</strong><span>Class tiles, a league table, a podium, the winners on their own, or a plain table.</span></div></div>
+              <div class="hotspot right" style="left:61.5%;top:50.4%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>Your school's look</strong><span>Light, dark for a projector or bold, in your school colour, with your own title and message.</span></div></div>
+            </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- 5. Medical -->
+        <div class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+          <div class="panel-text">
+            <h3>Clear medical and dietary lists</h3>
+            <p>Turns what's already recorded on your MIS into clear cards for staff and kitchen teams, with allergies flagged so they can't be missed.</p>
+            <ul class="points">
+              <li><svg><use href="#tick"/></svg>Allergies and health needs flagged clearly</li>
+              <li><svg><use href="#tick"/></svg>Cards to print for the staff room, classrooms and kitchen</li>
+              <li><svg><use href="#tick"/></svg>Search by name or show one class</li>
+              <li><svg><use href="#tick"/></svg>Optional photo sheets of each class, saved as a PDF</li>
+            </ul>
+          </div>
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>Medical and dietary</span></div>
+            <div class="shot">
+              <img src="img/medical.png" alt="Medical and dietary cards with allergies flagged" loading="lazy" data-zoom>
+              <div class="hotspot" style="left:39%;top:21%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>At a glance</strong><span>How many pupils have allergies, dietary needs or asthma. Click one to show just those pupils.</span></div></div>
+              <div class="hotspot" style="left:27%;top:48%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Allergies stand out</strong><span>Flagged in red on the pupil's card, not buried in free-text notes.</span></div></div>
+              <div class="hotspot right" style="left:93%;top:4.5%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>Ready to print</strong><span>Six cards to an A4 page, or nine to A3, for the staff room wall.</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Premises -->
+        <div class="panel" role="tabpanel" id="panel-5" aria-labelledby="tab-5" hidden>
+          <div class="panel-text">
+            <h3>Premises checks and jobs</h3>
+            <p>Daily, weekly and half-termly site checks on a tablet, with problems turned into jobs, a map of where they are, and a clear record for health and safety and governors.</p>
+            <ul class="points">
+              <li><svg><use href="#tick"/></svg>Shows what's due and what's been missed</li>
+              <li><svg><use href="#tick"/></svg>Photos and map pins for every problem</li>
+              <li><svg><use href="#tick"/></svg>Jobs with costs, a contact log and an action plan</li>
+              <li><svg><use href="#tick"/></svg>Headteacher sign-off each half term</li>
+            </ul>
+            <p class="note">An optional part of the toolkit, turned on in Settings.</p>
+          </div>
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>Premises checks</span></div>
+            <div class="shot">
+              <img src="img/premises.png" alt="Premises checks showing what's overdue, what's due today and a calendar" loading="lazy" data-zoom>
+              <div class="hotspot" style="left:20%;top:11%"><button class="hotspot-dot" aria-label="Hint 1">1</button><div class="hotspot-tip"><strong>Nothing slips</strong><span>Missed checks and sign-offs are listed first until they're done.</span></div></div>
+              <div class="hotspot right" style="left:84%;top:16%"><button class="hotspot-dot" aria-label="Hint 2">2</button><div class="hotspot-tip"><strong>Made for a tablet</strong><span>The site team can do the checks walking round, with photos and pins on the map.</span></div></div>
+              <div class="hotspot up" style="left:16%;top:66%"><button class="hotspot-dot" aria-label="Hint 3">3</button><div class="hotspot-tip"><strong>The whole year</strong><span>A calendar of every check done, missed and still to come.</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional extras and also included -->
+    <section class="extras" id="extras" aria-labelledby="extras-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="extras-title">Optional extras, already included</h2>
+          <p>Turn on only what your school needs in Settings. Anything turned off is hidden, and nothing is deleted.</p>
+        </div>
+        <div class="grid3">
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="m9 13 2 2 4-4"/></svg><h3>Parent information and consent forms <span class="tag tag-opt">Optional</span></h3><p>Each family gets a code to check and update their child's details and consents. You see exactly what changed, ready to update the MIS.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.8 3.4-6 7-6s6.3 2.2 7 6"/></svg><h3>Visitor and staff sign-in <span class="tag tag-opt">Optional</span></h3><p>Who is on site right now, a searchable visitor log, staff arrival times, and pupils arriving late or leaving early.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg><h3>Staffing and cover <span class="tag tag-opt">Optional</span></h3><p>A cover calendar for staff absences, with supply agencies and who has been asked.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><h3>Attendance prize draw <span class="tag tag-opt">Optional</span></h3><p>Draw winners fairly from the pupils who qualify, for the dates you choose.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><h3>Class photo sheets <span class="tag tag-opt">Optional</span></h3><p>Every pupil's photo in a neat grid for each class, saved as a PDF for supply staff and lunchtime teams.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><h3>Premises checks <span class="tag tag-opt">Optional</span></h3><p>Site checks, jobs and an action plan, organised by school year so old years can be archived in one go.</p></div>
+        </div>
+
+        <div class="section-head" style="margin-top:56px">
+          <h2>Also included</h2>
+          <p>The everyday things that save time in the school office.</p>
+        </div>
+        <div class="grid3">
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><h3>Uses your MIS registers</h3><p>Run a ready-made report and upload it. Corrections made to registers after the day are picked up too, and you're told which dates to run next.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><h3>Your school's own wording</h3><p>Letters are written in Google Docs like any other document, so the wording, logo and signatures are yours.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><h3>No accidental emails</h3><p>Check every letter and send yourself a test copy before anything goes to parents. If a send is interrupted, the toolkit checks before trying again, so parents don't get it twice.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><h3>Ready for parent meetings</h3><p>Print a one-page attendance summary for any pupil, with their chart, absences, letters sent and any patterns spotted.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="10.5" r="2.5"/></svg><h3>Each person sees their part</h3><p>Pupil, staffing and premises data are kept in separate folders. The caretaker can do premises checks without seeing any pupil data.</p></div>
+          <div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Nothing to install</h3><p>Use it from any school computer, laptop or tablet through your Google account. Staff just open a link.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions from schools -->
+    <section aria-labelledby="q-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="q-title">Questions from schools</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Do we need Google Workspace?</summary>
+            <div class="answer"><p>Yes. SATK runs inside your school's Google Workspace, so staff sign in with their school Google account. Google Workspace for Education Fundamentals is free for eligible schools.</p></div>
+          </details>
+          <details>
+            <summary>Which MIS is supported?</summary>
+            <div class="answer"><p>SIMS is supported now: the report templates are included, so you run them in SIMS and upload the files. Support for Bromcom is planned, either by connecting to Bromcom directly through its API or by uploading reports by hand. If your school uses a different MIS, get in touch.</p></div>
+          </details>
+          <details>
+            <summary>What does setting it up involve?</summary>
+            <div class="answer"><p>You make a copy in your school's Google account, add the report templates to your MIS and upload your first reports. The setup guide walks through each step, and hands-on help is available if you'd rather not do it alone.</p></div>
+          </details>
+          <details>
+            <summary>How do we keep it up to date?</summary>
+            <div class="answer"><p>Run the attendance report from your MIS and upload it, as often as you like. SATK tells you which dates to run next, and any changes made to past registers are picked up too.</p></div>
+          </details>
+          <details>
+            <summary>Who can see the information?</summary>
+            <div class="answer"><p>Only the people you share it with. The toolkit keeps its data in three Google Drive folders: pupils, admin (staffing) and premises. You share each folder with the people who need it, so the caretaker can have premises only, and the bursar staffing only. Each person's menu shows just the parts they can open, and Settings lists who can see each folder.</p></div>
+          </details>
+          <details>
+            <summary>What happens to our data if we stop using it?</summary>
+            <div class="answer"><p>It stays where it has always been: in your school's own Google Drive, as a Google Sheet and Google Docs that you own.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" aria-labelledby="pricing-title">
+      <div class="wrap pricing-grid">
+        <div>
+          <div class="section-head" style="margin-bottom:24px">
+            <h2 id="pricing-title">Simple pricing</h2>
+            <p>One payment for the whole toolkit, including every optional extra.</p>
+          </div>
+          <ul class="pricing-points">
+            <li><svg><use href="#tick"/></svg><div><strong>No yearly fees</strong><span>Yours to keep for as long as you like, with no renewal and no expiry.</span></div></li>
+            <li><svg><use href="#tick"/></svg><div><strong>Full setup guide included</strong><span>Written for office staff rather than developers.</span></div></li>
+            <li><svg><use href="#tick"/></svg><div><strong>Fits school procurement</strong><span>BACS or invoice, including against a school purchase order.</span></div></li>
+          </ul>
+        </div>
+        <div class="pricing-card reveal">
+          <table class="price-table">
+            <tr>
+              <td><strong>Software licence</strong><span>The complete toolkit, with full setup documentation included. Yours to keep, with no renewal and no expiry.</span></td>
+              <td class="price">£250<small>one-off</small></td>
+            </tr>
+            <tr>
+              <td><strong>Setup support <span class="tag tag-opt">Optional</span></strong><span>30 minutes of hands-on support to get you set up, if you'd rather not do it alone.</span></td>
+              <td class="price">£50<small>per 30 mins</small></td>
+            </tr>
+          </table>
+          <a href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit%20order" class="btn btn-primary btn-full">Contact us to buy</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonial placeholder -->
+    <div class="testimonial">
+      <div class="wrap"><div class="testimonial-box"><p>Testimonial from a pilot school will go here once one is available.</p></div></div>
+    </div>
+
+    <!-- IT and data protection -->
+    <section id="it" aria-labelledby="it-title" style="border-top:1px solid var(--border)">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="it-title">For IT and data protection</h2>
+          <p>Technical detail for anyone reviewing this before it's approved.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>What Google permissions does it ask for?</summary>
+            <div class="answer">
+              <p>Five, and no more:</p>
+              <ul>
+                <li><strong>Drive</strong>, <strong>Sheets</strong> and <strong>Docs</strong>, for the toolkit's data and your letter templates;</li>
+                <li><strong>send email as you</strong>, so letters can be emailed to parents;</li>
+                <li><strong>see your email address</strong>, so changes and letters are recorded against the person who made them.</li>
+              </ul>
+              <p style="margin-top:8px">It cannot read anyone's mailbox, it doesn't run when nobody is using it, and there's no Calendar or Contacts access. Drive needs the broader scope rather than "files it creates" only, because the toolkit reads and writes an existing shared folder and its contents.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Where is our data stored?</summary>
+            <div class="answer"><p>Entirely inside your own school's Google Workspace: one Drive folder that your school creates and owns, holding a Google Sheet for the data and Google Docs for your letter templates. Pupil data is never sent to an outside server, database or third party.</p></div>
+          </details>
+          <details>
+            <summary>Does it connect to anything outside Google?</summary>
+            <div class="answer">
+              <p>The server side runs entirely inside Google Apps Script and makes no outside requests. In the browser, pages load a few widely used open-source libraries from the jsDelivr CDN, each pinned to an exact version: <strong>Chart.js</strong> (charts), <strong>JSZip</strong> (downloading letters together) and <strong>Leaflet</strong> (the premises map). No pupil data is sent to them.</p>
+              <p style="margin-top:8px">If premises checks are turned on, the map images come from <strong>OpenStreetMap</strong>, and typing the school's postcode in premises settings looks it up on <strong>postcodes.io</strong>. Neither receives any pupil information.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Who are emails to parents sent from?</summary>
+            <div class="answer"><p>From the school Google account of the member of staff using the toolkit, through Google's own email service, so replies come back to your school. Every letter is logged with who made it, how it was sent and who it went to, and Google's normal daily sending limit applies.</p></div>
+          </details>
+          <details>
+            <summary>Do we need a new data processing agreement?</summary>
+            <div class="answer"><p>No. There's no outside data processor involved, so your school's existing agreement with Google for your Workspace domain already covers it. There's no new third party to add to your records.</p></div>
+          </details>
+          <details>
+            <summary>Can our IT team review the code before we roll it out?</summary>
+            <div class="answer"><p>Yes. The full source code is included with every purchase, so it can be reviewed line by line before anyone signs it off.</p></div>
+          </details>
+          <details>
+            <summary>How is access controlled?</summary>
+            <div class="answer"><p>Through your school's own Google Drive sharing. Pupil, admin and premises data each have their own folder and spreadsheet, so access can be given part by part. Every request the toolkit handles checks that the person can open the folder for that part, including results it has kept for speed, so someone without access to the pupil folder can't reach pupil data through the app either.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust strip -->
+    <section aria-label="Why schools choose it">
+      <div class="wrap trust">
+        <div class="reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg><div><h3>No new data protection risk</h3><p>Pupil data never leaves your school's own Google Workspace, so there's no new data processor and no new agreement to arrange.</p></div></div>
+        <div class="reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div><h3>Works with your usual procurement</h3><p>Payment by BACS or invoice is fine, and we're happy to invoice against a school purchase order.</p></div></div>
+        <div class="reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div><h3>Getting started is straightforward</h3><p>A clear step-by-step guide is included, and hands-on help is available if you'd rather leave it to us.</p></div></div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <h2>Ready to make attendance simpler?</h2>
+        <p>Get in touch for a demonstration or to order.</p>
+        <a class="btn btn-primary" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">Contact us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">001 Managed Systems Ltd</div>
+          <address class="footer-address">[Address Line 1]<br>[Address Line 2]<br>[Town/City, Postcode]<br>United Kingdom</address>
+        </div>
+        <div class="footer-meta">
+          <div><span>Company no.</span>[00000000]</div>
+          <div><span>Email</span><a href="mailto:admin@schooladminsoftware.co.uk">admin@schooladminsoftware.co.uk</a></div>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>&copy; 2026 001 Managed Systems Ltd. All rights reserved. Registered in England and Wales.</p></div>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Screenshot full size">
+    <button type="button" id="lightboxClose">Close</button>
+    <img id="lightboxImg" alt="">
+    <p id="lightboxCaption"></p>
+  </dialog>
+
+  <script>
+    // Tabs: click, or the arrow keys when a tab has focus.
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function selectTab(tab, focus) {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', e => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (e.key === 'Home') { e.preventDefault(); selectTab(tabs[0], true); }
+        else if (e.key === 'End') { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
+        else if (step) { e.preventDefault(); selectTab(tabs[(i + step + tabs.length) % tabs.length], true); }
+      });
+    });
+
+    // Tracker screens: profile, cards, list.
+    document.querySelectorAll('.view').forEach(btn => btn.addEventListener('click', () => {
+      const panel = btn.closest('.panel');
+      panel.querySelectorAll('.view').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      panel.querySelectorAll('[data-figure]').forEach(f => { f.hidden = f.dataset.figure !== btn.dataset.view; });
+    }));
+
+    // Hints: hover on a computer; tap to open and close on a tablet or phone.
+    document.querySelectorAll('.hotspot-dot').forEach(dot => dot.addEventListener('click', e => {
+      e.stopPropagation();
+      const spot = dot.parentElement, open = !spot.classList.contains('open');
+      document.querySelectorAll('.hotspot.open').forEach(s => s.classList.remove('open'));
+      spot.classList.toggle('open', open);
+    }));
+    document.addEventListener('click', () => document.querySelectorAll('.hotspot.open').forEach(s => s.classList.remove('open')));
+
+    // Screenshots open full size.
+    const box = document.getElementById('lightbox');
+    document.querySelectorAll('img[data-zoom]').forEach(img => img.addEventListener('click', () => {
+      if (!box.showModal) { window.open(img.src, '_blank'); return; }
+      document.getElementById('lightboxImg').src = img.src;
+      document.getElementById('lightboxImg').alt = img.alt;
+      document.getElementById('lightboxCaption').textContent = img.alt;
+      box.showModal();
+    }));
+    document.getElementById('lightboxClose').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+
+    // Scroll reveal, only where it can also be undone by the observer.
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const els = document.querySelectorAll('.reveal');
+      const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('shown'); io.unobserve(en.target); } }), { threshold: 0.12 });
+      els.forEach(el => { el.classList.add('armed'); io.observe(el); setTimeout(() => el.classList.add('shown'), 2500); });
+    }
+  </script>
+</body>
+</html>
