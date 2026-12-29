@@ -27,7 +27,7 @@
       --shadow-lift: 0 4px 8px rgba(16,27,51,0.07), 0 18px 40px rgba(16,27,51,0.13);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    html { scroll-behavior: smooth; scroll-padding-top: 12px; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
     body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
@@ -332,8 +332,9 @@
 
     /* Explore: one area at a time */
     .explore { background: #fff; }
-    .topics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; position: sticky; top: 60px; z-index: 5; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); padding: 10px 0; margin: -10px 0 6px; }
-    @media (max-width: 980px) { .topics { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; } .topic { scroll-snap-align: start; } }
+    .topics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); padding: 10px 0; margin: -10px 0 6px; }
+    @media (max-width: 980px) { .topics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; position: static; margin: 0 0 6px; padding: 0; } .topic { padding: 10px 10px 28px; min-height: 0; } .topic small { display: none; } .topic::after { left: 42px; bottom: 8px; } }
     .topic { display: flex; gap: 10px; align-items: flex-start; text-align: left; font: inherit; color: var(--text); background: #fff; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 12px 14px; cursor: pointer; transition: border-color .2s, background .2s, transform .15s, box-shadow .2s; min-height: 64px; }
     .topic:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
     .topic svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent); margin-top: 1px; }
@@ -388,6 +389,20 @@
     .rep { border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: #fff; padding: 14px 16px; }
     .rep strong { display: block; font-size: 14.5px; margin-bottom: 4px; }
     .rep span { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+
+    .hero-brand { display: inline-flex; margin-bottom: 26px; }
+    .topic { position: relative; padding-bottom: 30px; box-shadow: 0 1px 0 var(--border-strong), 0 2px 6px rgba(16,27,51,.06); }
+    .topic::after { content: 'View'; position: absolute; left: 46px; bottom: 9px; font-size: 12px; font-weight: 700; color: var(--accent); }
+    .topic[aria-selected="true"]::after { content: 'Showing'; color: #8CC4F5; }
+    .topics.hint .topic:not([aria-selected="true"]) { animation: nudge .6s ease calc(var(--n, 0) * 90ms) 2 both; }
+    @keyframes nudge { 0%, 100% { transform: none; } 40% { transform: translateY(-4px); border-color: var(--accent); } }
+    @media (prefers-reduced-motion: reduce) { .topics.hint .topic { animation: none !important; } }
+    .next-area { display: flex; justify-content: flex-end; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+
+    [hidden] { display: none !important; }
+    dialog.contact { max-height: 94vh; overflow: auto; }
 
     /* ---------- Motion ---------- */
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -488,12 +503,6 @@
   </svg>
 
   <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-  <header class="topbar" id="topbar">
-    <div class="wrap">
-      <a class="brand" href="#top"><span class="brand-mark">SATK</span>School Admin Toolkit</a>
-      <a class="btn btn-primary" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">Contact us</a>
-    </div>
-  </header>
 
   <main id="top">
     <!-- Hero -->
@@ -506,6 +515,7 @@
           <div class="hero-actions">
             <a class="btn btn-primary" href="#explore">Explore SATK</a>
             <a class="btn" href="#pricing">Pricing</a>
+            <a class="btn" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">Contact us</a>
           </div>
           <ul class="ticks">
             <li><svg><use href="#tick"/></svg>Your data stays in your school’s own Google account, not with another supplier</li>
@@ -516,12 +526,12 @@
         </div>
         <div class="hero-side">
           <div class="frame hero-frame" id="heroFrame">
-            <div class="frame-bar"><i></i><i></i><i></i><span id="heroLabel">Attendance Tracker</span></div>
+            <div class="frame-bar"><i></i><i></i><i></i><span id="heroLabel">Attendance Tracker: every pupil at a glance</span></div>
             <div class="shot hero-shot">
-              <img class="hero-img on" src="img/hero.png" data-label="Attendance Tracker" alt="The Attendance Tracker showing pupils as cards, coloured by attendance, with letters sent and patterns spotted" data-zoom>
-              <img class="hero-img" src="img/tracker-profile.png" data-label="Attendance Tracker" alt="A pupil's profile with letters, an attendance chart and patterns spotted" data-zoom>
-              <img class="hero-img" src="img/reports.png" data-label="Attendance Reports" alt="Whole-school attendance figures and a week-by-week chart" data-zoom>
-              <img class="hero-img" src="img/classes.png" data-label="Class Attendance" alt="Class attendance for the week, with the award winners picked out" data-zoom>
+              <img class="hero-img on" src="img/hero-c1.png" data-full="img/hero.png" data-label="Attendance Tracker: every pupil at a glance" alt="Pupil cards coloured by attendance, with trend, lates, letters sent and patterns spotted" data-zoom>
+              <img class="hero-img" src="img/hero-c2.png" data-full="img/tracker-profile.png" data-label="A pupil's attendance, week by week" alt="A pupil's attendance chart with the dates letters were sent and Monday absences marked" data-zoom>
+              <img class="hero-img" src="img/hero-c3.png" data-full="img/reports.png" data-label="Whole-school figures in seconds" alt="Whole-school attendance, absence, persistent absence and lates for any dates" data-zoom>
+              <img class="hero-img" src="img/hero-c4.png" data-full="img/classes.png" data-label="Class attendance for the week" alt="Every class's attendance this week and last, with the best attended and most improved classes highlighted" data-zoom>
             </div>
           </div>
           <div class="hero-dots" role="group" aria-label="Choose a screen"></div>
@@ -535,7 +545,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="explore-title">What would you like to see?</h2>
-          <p>Choose an area to see what SATK does. Click any picture to see it full size.</p>
+          <p>Click an area to see how SATK helps with it. Click any picture to see it full size.</p>
         </div>
         <div class="topics" role="tablist" aria-label="Areas of SATK">
           <button class="topic" role="tab" id="t-attendance" aria-controls="p-attendance" aria-selected="true" tabindex="0" data-topic="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span><strong>Attendance tracking</strong><small>Every pupil, patterns spotted for you</small></span></button>
@@ -558,6 +568,7 @@
           </div>
         </div>
         <div class="more"><h4>More screens</h4><div class="more-grid"><figure><div class="more-shot"><img src="img/tracker-cards.png" alt="Pupils shown as cards, coloured by attendance" loading="lazy" data-zoom></div><figcaption>Every pupil at a glance, coloured by attendance</figcaption></figure><figure><div class="more-shot"><img src="img/tracker-list.png" alt="The pupil list filtered to pupils below 90%" loading="lazy" data-zoom></div><figcaption>“Below 90%” and other filters in one click</figcaption></figure><figure><div class="more-shot"><img src="img/tracker-profile.png" alt="A pupil’s full profile with letters, chart and patterns" loading="lazy" data-zoom></div><figcaption>A pupil’s whole record on one page</figcaption></figure></div></div>
+        <div class="next-area"><button type="button" class="btn" data-goto="reports">Next: Reports and charts</button></div>
         </div>
         <div class="topic-panel" role="tabpanel" id="p-reports" aria-labelledby="t-reports" hidden>
         <div class="spot flip">
@@ -582,6 +593,7 @@
         </div>
         </div>
         <div class="more"><h4>More screens</h4><div class="more-grid"><figure><div class="more-shot"><img src="img/reports.png" alt="Attendance Reports with whole-school figures and a chart" loading="lazy" data-zoom></div><figcaption>Any dates, any group, in seconds</figcaption></figure></div></div>
+        <div class="next-area"><button type="button" class="btn" data-goto="letters">Next: Letters to parents</button></div>
         </div>
         <div class="topic-panel" role="tabpanel" id="p-letters" aria-labelledby="t-letters" hidden>
         <div class="spot">
@@ -610,6 +622,7 @@
           </div>
         </div>
         <div class="more"><h4>More screens</h4><div class="more-grid"><figure><div class="more-shot"><img src="img/letters.png" alt="A pupil’s letters, ready to preview, download or email, and the record of letters sent" loading="lazy" data-zoom></div><figcaption>Letters for one pupil, from their record</figcaption></figure></div></div>
+        <div class="next-area"><button type="button" class="btn" data-goto="awards">Next: Class awards</button></div>
         </div>
         <div class="topic-panel" role="tabpanel" id="p-awards" aria-labelledby="t-awards" hidden>
         <div class="spot">
@@ -620,10 +633,11 @@
             <ul class="points"><li><svg><use href="#tick"/></svg>Five designs, widescreen for the hall or A4 to print</li><li><svg><use href="#tick"/></svg>Your school colour and your own message</li><li><svg><use href="#tick"/></svg>An optional prize draw for pupils who qualify</li></ul>
           </div>
           <div class="spot-media">
-            <div class="spot-pic"><img src="img/spot-awards.png" alt="A widescreen slide of this week’s class attendance, with the award winners marked in gold" width="1920" height="1080" loading="lazy" data-zoom><span class="callout" style="left:52%;top:6%;--i:0"><i></i>Award winners in gold</span><span class="callout" style="left:60%;top:92%;--i:1"><i></i>Ready for the hall screen</span></div>
+            <div class="spot-pic"><img src="img/spot-awards.png" alt="A widescreen slide of this week’s class attendance, with the best attended and most improved classes highlighted" width="1920" height="1080" loading="lazy" data-zoom><span class="callout" style="left:21.5%;top:39%;--i:0"><i></i>Best attended class highlighted</span><span class="callout" style="left:78%;top:39%;--i:1"><i></i>Most improved too</span></div>
           </div>
         </div>
         <div class="more"><h4>More screens</h4><div class="more-grid"><figure><div class="more-shot"><img src="img/classes.png" alt="Class attendance table with the award winners highlighted" loading="lazy" data-zoom></div><figcaption>Every class, week on week</figcaption></figure><figure><div class="more-shot"><img src="img/class-export.png" alt="The export window, with five designs to choose from" loading="lazy" data-zoom></div><figcaption>Five designs, in your school colour</figcaption></figure></div></div>
+        <div class="next-area"><button type="button" class="btn" data-goto="premises">Next: Premises</button></div>
         </div>
         <div class="topic-panel" role="tabpanel" id="p-premises" aria-labelledby="t-premises" hidden>
         <div class="spot flip">
@@ -658,6 +672,7 @@
           </div>
         </div>
         <div class="more"><h4>More screens</h4><div class="more-grid"><figure><div class="more-shot"><img src="img/premises.png" alt="Premises checks: what’s overdue, what’s due today, and the calendar" loading="lazy" data-zoom></div><figcaption>Every check done, missed and to come</figcaption></figure></div></div>
+        <div class="next-area"><button type="button" class="btn" data-goto="staffing">Next: Staff cover</button></div>
         </div>
         <div class="topic-panel" role="tabpanel" id="p-staffing" aria-labelledby="t-staffing" hidden>
         <div class="spot">
@@ -672,7 +687,8 @@
           </div>
         </div>
         </div>
-      </div>
+      <div class="next-area"><button type="button" class="btn" data-goto="attendance">Next: Attendance</button></div>
+        </div>
     </section>
 
     <!-- Your data stays in your school -->
@@ -732,7 +748,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="extras-title">Also in the toolkit</h2>
-          <p>Optional parts are turned on in Settings. Anything turned off is hidden, and nothing is deleted.</p>
+          <p>Some modules can be turned on or off as needed.</p>
         </div>
         <div class="grid3">
           <div class="card reveal"><h3>Parent information and consent forms <span class="tag tag-opt">Optional</span></h3><p>Each family gets a code to check and update their child’s details and consents using your own Google Form. You see exactly what changed, ready to update the MIS.</p></div>
@@ -748,10 +764,10 @@
         <div>
           <div class="section-head" style="margin-bottom:24px">
             <h2 id="pricing-title">Simple pricing</h2>
-            <p>One payment for the whole toolkit, including every optional extra.</p>
+            <p>One price for the whole toolkit, as a perpetual licence for the current version.</p>
           </div>
           <ul class="pricing-points">
-            <li><svg><use href="#tick"/></svg><div><strong>No yearly fees</strong><span>Yours to keep for as long as you like, with no renewal and no expiry.</span></div></li>
+            <li><svg><use href="#tick"/></svg><div><strong>No yearly fees</strong><span>Yours to use for as long as you like, with no renewal and no expiry.</span></div></li>
             <li><svg><use href="#tick"/></svg><div><strong>Full setup guide included</strong><span>Written for office staff rather than developers.</span></div></li>
             <li><svg><use href="#tick"/></svg><div><strong>Fits school procurement</strong><span>BACS or invoice, including against a school purchase order.</span></div></li>
           </ul>
@@ -759,7 +775,7 @@
         <div class="pricing-card reveal">
           <table class="price-table">
             <tr>
-              <td><strong>Software licence</strong><span>The current version of the complete toolkit, with full setup documentation included. Yours to keep, with no renewal and no expiry.</span></td>
+              <td><strong>Software licence</strong><span>The current version of the complete toolkit, with full setup documentation included. Yours to use, with no renewal and no expiry.</span></td>
               <td class="price">£500<small>one-off</small></td>
             </tr>
             <tr>
@@ -889,7 +905,8 @@
     <div class="contact-box">
       <button type="button" class="contact-close" id="contactClose">Close</button>
       <h2 id="contactTitle">Get in touch</h2>
-      <p class="contact-lede">For a demonstration, a question or to order, send us an email. It helps to include your school's name and which MIS you use.</p>
+      <div class="contact-mail" id="contactMail">
+      <p class="contact-lede">Email us to find out more, arrange a demonstration or order. It helps to include your school’s name and which MIS you use.</p>
       <div class="contact-email">
         <span id="contactEmail">admin@schooladminsoftware.co.uk</span>
         <button type="button" class="btn" id="copyEmail">Copy</button>
@@ -899,6 +916,7 @@
         <a class="btn" id="mailLink" href="mailto:admin@schooladminsoftware.co.uk">Open your email app</a>
       </div>
       <p class="contact-note">Gmail opens in a new tab with the address filled in, using the Google account you're signed in with.</p>
+      </div>
     </div>
   </dialog>
 
@@ -953,6 +971,21 @@
     addEventListener('hashchange', () => openTopicFromHash(true));
     openTopicFromHash(true);
 
+    // The area buttons give a small nudge the first time they come into view,
+    // so it's clear they can be clicked. The button at the end of an area opens the next one.
+    const topicsEl = document.querySelector('.topics');
+    if (topicsEl && 'IntersectionObserver' in window && !reduce) {
+      topicsEl.querySelectorAll('.topic').forEach((t, i) => t.style.setProperty('--n', i));
+      const io2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { topicsEl.classList.add('hint'); io2.disconnect(); } }, { threshold: 0.6 });
+      io2.observe(topicsEl);
+    }
+    document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
+      const tab = $('t-' + b.dataset.goto); if (!tab) return;
+      selectTab(tab);
+      try { history.replaceState(null, '', '#' + b.dataset.goto); } catch (e) { /* the address just doesn't change */ }
+      $('explore').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    }));
+
     // Order numbers for staggered entrances.
     document.querySelectorAll('.panel, .figure').forEach(p => {
       p.querySelectorAll('.hotspot').forEach((h, i) => h.style.setProperty('--i', i));
@@ -982,7 +1015,7 @@
     const box = $('lightbox');
     document.querySelectorAll('img[data-zoom]').forEach(img => img.addEventListener('click', () => {
       if (!box.showModal) { window.open(img.src, '_blank'); return; }
-      $('lightboxImg').src = img.src;
+      $('lightboxImg').src = img.dataset.full || img.src;
       $('lightboxImg').alt = img.alt;
       $('lightboxCaption').textContent = img.alt;
       box.showModal();
@@ -1022,13 +1055,12 @@
     });
 
     // Header shadow and the reading progress bar.
-    const bar = $('progressBar'), top = $('topbar');
+    const bar = $('progressBar');
     let ticking = false;
     function onScroll() {
       ticking = false;
       const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
       bar.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
-      top.classList.toggle('scrolled', h.scrollTop > 8);
     }
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
