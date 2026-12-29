@@ -402,8 +402,8 @@
 
 
     [hidden] { display: none !important; }
-    dialog.contact { max-height: 94vh; overflow: auto; }
 
+    .cta-email { overflow-wrap: anywhere; text-transform: none; }
     /* ---------- Motion ---------- */
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -475,21 +475,6 @@
     .cta { background: linear-gradient(120deg, #0F2A4A, #17426F, #0F2A4A, #123761); background-size: 300% 300%; animation: shift 14s ease-in-out infinite alternate; }
 
     /* Contact window */
-    dialog.contact { border: 0; padding: 0; background: transparent; max-width: 520px; width: calc(100% - 32px); margin: auto; overflow: visible; }
-    dialog.contact::backdrop { background: rgba(11, 31, 55, .55); backdrop-filter: blur(3px); }
-    dialog.contact[open] .contact-box { animation: rise .35s cubic-bezier(.2,.7,.2,1) both; }
-    dialog.contact[open]::backdrop { animation: fade .3s ease both; }
-    .contact-box { position: relative; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lift); padding: 30px 28px 24px; }
-    .contact-box h2 { font-size: 24px; font-weight: 850; margin-bottom: 8px; }
-    .contact-lede { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 18px; }
-    .contact-close { position: absolute; top: 14px; right: 14px; font: inherit; font-size: 13px; font-weight: 650; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; cursor: pointer; }
-    .contact-close:hover { color: var(--text); border-color: var(--border-strong); }
-    .contact-email { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 8px 8px 14px; margin-bottom: 14px; background: var(--surface-alt); }
-    .contact-email span { flex: 1; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; user-select: all; }
-    .contact-email .btn { padding: 8px 14px; font-size: 14px; }
-    .contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 480px) { .contact-actions { grid-template-columns: 1fr; } }
-    .contact-note { font-size: 12.5px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
 
     @media (max-width: 640px) { .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px 20px; padding: 0 18px 4px; } .tab { flex-shrink: 0; } .brand { font-size: 14px; } }
     .brand, .topbar .btn { white-space: nowrap; }
@@ -515,7 +500,7 @@
           <div class="hero-actions">
             <a class="btn btn-primary" href="#explore">Explore SATK</a>
             <a class="btn" href="#pricing">Pricing</a>
-            <a class="btn" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">Contact us</a>
+            <a class="btn" href="#contact-us">Contact us</a>
           </div>
           <ul class="ticks">
             <li><svg><use href="#tick"/></svg>Your data stays in your school’s own Google account, not with another supplier</li>
@@ -686,8 +671,8 @@
             <div class="spot-pic"><img src="img/spot-staffing.png" alt="The cover calendar for a week, with who is off, who is covering and what still needs cover" width="2460" height="1390" loading="lazy" data-zoom><span class="callout" style="left:66.5%;top:77%;--i:0"><i></i>Still needs cover</span><span class="callout right" style="left:72%;top:94%;--i:1"><i></i>Agency asked, waiting to hear</span></div>
           </div>
         </div>
+        <div class="next-area"><button type="button" class="btn" data-goto="attendance">Back to the start: Attendance</button></div>
         </div>
-      <div class="next-area"><button type="button" class="btn" data-goto="attendance">Next: Attendance</button></div>
         </div>
     </section>
 
@@ -876,11 +861,11 @@
       </div>
     </section>
 
-    <section class="cta">
+    <section class="cta" id="contact-us">
       <div class="wrap">
         <h2>Ready to make attendance simpler?</h2>
-        <p>Get in touch for a demonstration or to order.</p>
-        <a class="btn btn-primary" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">Contact us</a>
+        <p>Email us to find out more, arrange a demonstration or order.</p>
+        <a class="btn btn-primary cta-email" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">admin@schooladminsoftware.co.uk</a>
       </div>
     </section>
   </main>
@@ -889,36 +874,16 @@
     <div class="wrap">
       <div class="footer-grid">
         <div>
-          <div class="footer-brand">001 Managed Systems Ltd</div>
-          <address class="footer-address">[Address Line 1]<br>[Address Line 2]<br>[Town/City, Postcode]<br>United Kingdom</address>
+          <div class="footer-brand">School Admin Toolkit</div>
         </div>
         <div class="footer-meta">
-          <div><span>Company no.</span>[00000000]</div>
-          <div><span>Email</span><a href="mailto:admin@schooladminsoftware.co.uk">admin@schooladminsoftware.co.uk</a></div>
+          <div><a href="mailto:admin@schooladminsoftware.co.uk">admin@schooladminsoftware.co.uk</a></div>
         </div>
       </div>
-      <div class="footer-bottom"><p>&copy; 2026 001 Managed Systems Ltd. All rights reserved. Registered in England and Wales.</p></div>
+      <div class="footer-bottom"><p>&copy; 2026 School Admin Toolkit. All rights reserved.</p></div>
     </div>
   </footer>
 
-  <dialog class="contact" id="contact" aria-labelledby="contactTitle">
-    <div class="contact-box">
-      <button type="button" class="contact-close" id="contactClose">Close</button>
-      <h2 id="contactTitle">Get in touch</h2>
-      <div class="contact-mail" id="contactMail">
-      <p class="contact-lede">Email us to find out more, arrange a demonstration or order. It helps to include your school’s name and which MIS you use.</p>
-      <div class="contact-email">
-        <span id="contactEmail">admin@schooladminsoftware.co.uk</span>
-        <button type="button" class="btn" id="copyEmail">Copy</button>
-      </div>
-      <div class="contact-actions">
-        <a class="btn btn-primary" id="gmailLink" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=admin@schooladminsoftware.co.uk">Write in Gmail</a>
-        <a class="btn" id="mailLink" href="mailto:admin@schooladminsoftware.co.uk">Open your email app</a>
-      </div>
-      <p class="contact-note">Gmail opens in a new tab with the address filled in, using the Google account you're signed in with.</p>
-      </div>
-    </div>
-  </dialog>
 
   <dialog class="lightbox" id="lightbox" aria-label="Screenshot full size">
     <button type="button" id="lightboxClose">Close</button>
@@ -1022,37 +987,6 @@
     }));
     $('lightboxClose').addEventListener('click', () => box.close());
     box.addEventListener('click', () => box.close());   // a click anywhere, the picture included, closes it
-
-    // Contact: a window with the address, Copy, Gmail and the email app,
-    // because a plain email link does nothing on many school computers.
-    const EMAIL = 'admin@schooladminsoftware.co.uk';
-    const contact = $('contact');
-    function openContact(subject) {
-      const su = encodeURIComponent(subject || 'School Admin Toolkit');
-      $('gmailLink').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + EMAIL + '&su=' + su;
-      $('mailLink').href = 'mailto:' + EMAIL + '?subject=' + su;
-      $('copyEmail').textContent = 'Copy';
-      if (contact.showModal) contact.showModal(); else location.href = 'mailto:' + EMAIL + '?subject=' + su;
-    }
-    document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
-      if (a.id === 'mailLink') return;
-      a.addEventListener('click', e => {
-        e.preventDefault();
-        const m = /subject=([^&]*)/.exec(a.getAttribute('href'));
-        openContact(m ? decodeURIComponent(m[1]) : '');
-      });
-    });
-    $('contactClose').addEventListener('click', () => contact.close());
-    contact.addEventListener('click', e => { if (e.target === contact) contact.close(); });
-    $('copyEmail').addEventListener('click', async () => {
-      const btn = $('copyEmail');
-      try { await navigator.clipboard.writeText(EMAIL); btn.textContent = 'Copied'; }
-      catch (err) {
-        const r = document.createRange(); r.selectNodeContents($('contactEmail'));
-        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-        btn.textContent = 'Press Ctrl+C';
-      }
-    });
 
     // Header shadow and the reading progress bar.
     const bar = $('progressBar');
