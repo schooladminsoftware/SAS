@@ -191,11 +191,6 @@
     .pricing-points strong { display: block; }
     .pricing-points span { color: var(--muted); font-size: 14px; }
 
-    /* Testimonial */
-    .testimonial { padding: 48px 0; }
-    .testimonial-box { max-width: 640px; margin: 0 auto; text-align: center; border: 1.5px dashed var(--border-strong); border-radius: var(--radius); padding: 26px 30px; background: var(--surface-alt); }
-    .testimonial-box p { font-size: 14px; font-style: italic; color: var(--muted); }
-
     /* IT and data protection */
     .faq { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #fff; }
     .faq details { border-bottom: 1px solid var(--border); }
@@ -222,6 +217,10 @@
     .cta h2 { font-size: clamp(26px, 2.6vw, 32px); font-weight: 850; margin-bottom: 10px; }
     .cta p { color: #C9D6E6; margin-bottom: 24px; }
     .cta .btn-primary { background: #fff; color: var(--navy); border-color: #fff; }
+
+    /* Under development notice */
+    .dev-note { background: var(--warm-tint); color: var(--text); text-align: center; font-size: 14px; font-weight: 600; padding: 10px 18px; }
+    .dev-note a { text-decoration: underline; text-underline-offset: 2px; }
 
     /* Footer */
     .site-footer { background: #0B1F37; color: #fff; padding: 48px 0 0; font-size: 13px; }
@@ -490,6 +489,8 @@
   </svg>
 
   <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+  <p class="dev-note">School Admin Toolkit is still under development. <a href="#contact-us">Get in touch</a> to find out more.</p>
 
   <main id="top">
     <!-- Hero -->
@@ -775,12 +776,6 @@
       </div>
     </section>
 
-    <!-- Testimonial placeholder -->
-    <div class="testimonial">
-      <div class="wrap"><div class="testimonial-box"><p>Testimonial from a pilot school will go here once one is available.</p></div></div>
-    </div>
-
-
     <!-- Questions -->
     <section id="questions" aria-labelledby="q-title">
       <div class="wrap">
@@ -837,8 +832,8 @@
           <details>
             <summary>Does it connect to anything outside Google?</summary>
             <div class="answer">
-              <p>The server side runs entirely inside Google Apps Script and makes no outside requests. In the browser, pages load a few widely used open-source libraries from the jsDelivr CDN, each pinned to an exact version: <strong>Chart.js</strong> (charts), <strong>JSZip</strong> (downloading letters together) and <strong>Leaflet</strong> (the premises map). No pupil data is sent to them.</p>
-              <p style="margin-top:8px">If premises checks are turned on, the map images come from <strong>OpenStreetMap</strong>, and typing the school's postcode in premises settings looks it up on <strong>postcodes.io</strong>. Neither receives any pupil information.</p>
+              <p>The server side runs entirely inside Google Apps Script and makes no outside requests. In the browser, pages load a few widely used open-source libraries from the jsDelivr CDN, each pinned to an exact version: <strong>Chart.js</strong> (charts), <strong>JSZip</strong> (downloading letters together) and <strong>Leaflet</strong> (the premises map). If Leaflet can't load from jsDelivr, it is loaded from unpkg instead. No pupil data is sent to them.</p>
+              <p style="margin-top:8px">If premises checks are turned on, the map images come from <strong>OpenStreetMap</strong>, and typing the school's postcode in premises settings looks it up on <strong>postcodes.io</strong>. Neither receives any pupil information. Taking a photo with a device's camera can open a page on our own website, <strong>schooladminsoftware.co.uk</strong>, which passes the photo back to the toolkit.</p>
             </div>
           </details>
           <details>
@@ -847,7 +842,8 @@
           </details>
           <details>
             <summary>Do we need a new data processing agreement?</summary>
-            <div class="answer"><p>No. There's no outside data processor involved, so your school's existing agreement with Google for your Workspace domain already covers it. There's no new third party to add to your records.</p></div>
+            <div class="answer"><p>Check with your data protection lead. SATK keeps its data in your school's own Google Workspace, which your existing agreement with Google covers, and using it doesn't send your pupil data to us.</p>
+              <p style="margin-top:8px">If you ask for hands-on setup support, agree beforehand how it will be done. If we could see pupil data while helping you, a data processing agreement may be needed.</p></div>
           </details>
           <details>
             <summary>Can our IT team review the code before we roll it out?</summary>
@@ -877,12 +873,13 @@
       <div class="footer-grid">
         <div>
           <div class="footer-brand">School Admin Toolkit</div>
+          <p class="footer-address">Created and run by Elliot Pope<br>Currently under development</p>
         </div>
         <div class="footer-meta">
           <div><a href="mailto:admin@schooladminsoftware.co.uk">admin@schooladminsoftware.co.uk</a></div>
         </div>
       </div>
-      <div class="footer-bottom"><p>&copy; 2026 School Admin Toolkit. All rights reserved.</p></div>
+      <div class="footer-bottom"><p>&copy; 2026 Elliot Pope. All rights reserved.</p></div>
     </div>
   </footer>
 
@@ -1048,7 +1045,7 @@
 
     // Things fade up as they scroll into view, one after another within a group.
     if ('IntersectionObserver' in window && !reduce) {
-      document.querySelectorAll('.section-head, .faq, .mis, .facts, .what-lede, .sub-h, .testimonial-box, .cta .wrap > *, .views').forEach(el => el.classList.add('reveal'));
+      document.querySelectorAll('.section-head, .faq, .mis, .facts, .what-lede, .sub-h, .cta .wrap > *, .views').forEach(el => el.classList.add('reveal'));
       document.querySelectorAll('.swap-old').forEach(el => el.parentElement.classList.add('from-left'));
       document.querySelectorAll('.spot, .ws').forEach(el => el.classList.add('armed'));
       const els = Array.from(document.querySelectorAll('.reveal'));
