@@ -403,7 +403,9 @@
 
     [hidden] { display: none !important; }
 
-    .cta-email { overflow-wrap: anywhere; text-transform: none; }
+    .cta-mail { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; background: #fff; border-radius: 4px; padding: 8px 8px 8px 18px; max-width: 100%; }
+    .cta-address { font-size: 19px; font-weight: 700; color: var(--navy); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; cursor: text; }
+    .cta-mail .btn { padding: 10px 18px; background: var(--accent); color: #fff; border-color: var(--accent); }
     /* ---------- Motion ---------- */
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -863,9 +865,9 @@
 
     <section class="cta" id="contact-us">
       <div class="wrap">
-        <h2>Ready to make attendance simpler?</h2>
+        <h2>Ready to make admin simpler?</h2>
         <p>Email us to find out more, arrange a demonstration or order.</p>
-        <a class="btn btn-primary cta-email" href="mailto:admin@schooladminsoftware.co.uk?subject=School%20Admin%20Toolkit">admin@schooladminsoftware.co.uk</a>
+        <div class="cta-mail"><span class="cta-address" id="ctaAddress">admin@schooladminsoftware.co.uk</span><button type="button" class="btn btn-primary" id="copyEmail">Copy</button></div>
       </div>
     </section>
   </main>
@@ -987,6 +989,19 @@
     }));
     $('lightboxClose').addEventListener('click', () => box.close());
     box.addEventListener('click', () => box.close());   // a click anywhere, the picture included, closes it
+
+    // The address at the bottom: copy it in one click (an email link does nothing
+    // on computers with no email app set up).
+    $('copyEmail').addEventListener('click', async () => {
+      const btn = $('copyEmail'), text = $('ctaAddress').textContent.trim();
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+      catch (err) {
+        const r = document.createRange(); r.selectNodeContents($('ctaAddress'));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2500);
+    });
 
     // Header shadow and the reading progress bar.
     const bar = $('progressBar');
